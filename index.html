@@ -154,7 +154,8 @@ function draw(){if(!al)return;soft();$('cp').textContent='Koordinaten kopieren';
 function sep(a,b,c,d){const x=Math.sin((d-b)*D/2)**2+Math.cos(b*D)*Math.cos(d*D)*Math.sin((c-a)*D/2)**2;return 2*Math.asin(Math.min(1,Math.sqrt(x)))/D}
 function zoomFit(){const[W,H]=al.getSize(),f=field(),q=.001*S.px/S.fl,w=S.nx*q*(1+(S.mc-1)*(1-OL)),h=S.ny*q*(1+(S.mr-1)*(1-OL)),a=S.ro*D;
   const bw=Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a)),bh=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)),o=cur?2*Math.tan(cur[4]/120*D):0;
-  const k=Math.min(W/(Math.max(bw,o)*1.12),(H-70)/(Math.max(bh,o)*1.12));
+  /* Am Computer mit mehr Umgebung starten, auf dem Handy den Platz ausnützen */
+  const m=matchMedia('(min-width:900px) and (min-height:561px)').matches?1.8:1.12,k=Math.min(W/(Math.max(bw,o)*m),(H-70)/(Math.max(bh,o)*m));
   const want=2*Math.atan(W/2/k)/D;al.setFoV(want);const got=al.getFov()[0];if(Math.abs(got-want)>.01*want)al.setFoV(want*want/got)}
 function pick(o,keep){seek++;note='';cur=o;S.id=o[0];S.free=null;$('nm').textContent=o[1]||o[0];al.gotoRaDec(o[2],o[3]);zoomFit();for(const k of['ha','o3'])L[k].bg=null;
   save();draw();list();nightUI();auto(!keep)}
