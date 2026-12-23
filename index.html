@@ -51,9 +51,8 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 <svg id="gr" viewBox="0 0 388 168" width="100%" role="img" aria-label="Höhenverlauf"></svg><div id="tm"></div><p class="hint" id="nh"></p>
 <div class="g2"><label>Standort<select id="si"><option value="gal">Galicien (Trevinca)</option><option value="lp">La Palma</option><option value="own">Eigener</option></select></label><label>Höhenlimite (°)<input type="number" inputmode="numeric" id="mi"></label>
 <label>Breite (°, Nord +)<input type="text" inputmode="decimal" id="la"></label><label>Länge (°, Ost +)<input type="text" inputmode="decimal" id="lo"></label></div></div>
-<div class="pg" id="ly"><div class="row"><button id="au" class="gr">Automatisch aufhellen</button><button id="sm">Glätten: aus</button></div>
-<div class="row"><button id="fo" class="gr">Staubansicht</button><button id="we" class="gr">Fotos im Web ↗</button></div><p class="hint">Staubansicht: für Dunkelnebel (Falschfarben).</p><div id="ll"></div><p class="hint">Automatisch misst Hintergrund und Signal im gelben Rahmen. Bei sehr schwachen Objekten danach «Aufhellen» weiter nach rechts und «Glätten» einschalten.</p>
-<button id="ci">Katalogkreise</button></div>
+<div class="pg" id="ly"><div class="row"><button id="fo" class="gr">Staubansicht</button><button id="we" class="gr">Fotos im Web ↗</button></div><p class="hint">Staubansicht: für Dunkelnebel (Falschfarben).</p><div id="ll"></div><p class="hint">Ha und OIII werden bei jeder Objektwahl automatisch aufgehellt. Bei sehr schwachen Objekten «Aufhellen» weiter nach rechts und «Glätten» einschalten.</p>
+<div class="row"><button id="sm">Glätten: aus</button><button id="ci">Katalogkreise</button></div></div>
 <div class="pg" id="fd"><div class="row"><label class="gr">Rotation <span id="rv"></span><input type="range" id="ro" min="0" max="179" step="1"></label><button id="cn">Zentrieren</button></div>
 <div class="row" id="rb"><button data-r="-10">−10°</button><button data-r="-1">−1°</button><button data-r="1">+1°</button><button data-r="10">+10°</button><button data-r="90">90°</button></div>
 <div class="g2"><label>Brennweite (mm)<input type="text" inputmode="decimal" id="fl"></label><label>Pixelgrösse (µm)<input type="text" inputmode="decimal" id="px"></label>
@@ -304,7 +303,7 @@ $('fo').onclick=()=>photo(!S.ph);
 /* «supernova remnant» nur bei Katalogobjekten anhängen, sonst kommen falsche Bilder (z. B. bei Dunkelwolken) */
 $('we').onclick=()=>{if(!cur)return;const n=(cur[1]||(CAT.includes(cur)?'SNR ':'')+cur[0]).replace(/[()]/g,'').replace('Schleiernebel','Veil Nebula').replace('Cygnusbogen','').replace('Quallennebel','Jellyfish Nebula').replace('Krebsnebel','Crab Nebula').replace('Monoceros-Schleife','Monoceros Loop').trim();
  window.open('https://www.google.com/search?udm=2&q='+encodeURIComponent(n+(CAT.includes(cur)?' supernova remnant':/^(ldn|lbn|barnard|b)\s*\d+$/i.test(n)?' dark nebula':'')+' astrophotography'),'_blank','noopener')};
-$('au').onclick=()=>auto(true);$('ci').onclick=()=>{S.ci=S.ci?0:1;draw();ui();save()};
+$('ci').onclick=()=>{S.ci=S.ci?0:1;draw();ui();save()};
 $('sm').onclick=async()=>{S.sm=(S.sm+1)%4;ui();save();auto(false)};
 $('ro').oninput=e=>{S.ro=+e.target.value;ui();draw();save()};/* Zoomen: zwei Finger oder Tasten, Rahmenmitte bleibt fest. (lockNorthUp schaltet das Zoomen der Bibliothek ab) */
 function zoomTo(f){if(al)al.setFoV(Math.min(60,Math.max(.2,f)))}
