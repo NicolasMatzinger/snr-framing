@@ -34,7 +34,10 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 .ly{border-bottom:1px solid var(--ln);padding:6px 0 8px;margin-bottom:6px}.ly .row{margin:0}.ly .tg{min-width:76px;border-color:var(--ln);color:var(--mu)}
 .ly .tg.on{border-color:var(--c);color:var(--c)}.sl{display:grid;grid-template-columns:82px 1fr;align-items:center}
 .hint{color:var(--mu);font-size:13px;margin:4px 0 10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-@media(orientation:landscape) and (max-height:560px){body{flex-direction:row}#pn{width:330px;border-top:0;border-left:1px solid var(--ln)}.pg{height:auto;flex:1}#gr{max-height:none}}
+/* Schmale hohe Fenster: Inhalt unten nicht in die Breite ziehen */
+.pg{padding-inline:max(12px,calc(50% - 320px))}
+/* Querformat (Computer, Tablet, Handy quer): Bedienung rechts über die ganze Höhe */
+@media(orientation:landscape) and (max-height:560px),(orientation:landscape) and (min-width:900px){body{flex-direction:row}#pn{width:clamp(330px,26vw,440px);flex:none;min-height:0;border-top:0;border-left:1px solid var(--ln)}.pg{height:auto;flex:1;min-height:0}#gr{max-height:none}}
 </style></head><body>
 <div id="sky"><div id="al"></div><svg id="ov" aria-hidden="true"></svg>
 <div id="zm"><button id="zo" aria-label="Weiter weg">−</button><button id="zi" aria-label="Näher ran">+</button></div>
