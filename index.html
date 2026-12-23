@@ -138,11 +138,6 @@ async function auto(reset){clearTimeout(autoT);const me=++autoN;if(reset&&ready)
 
 /* ---------- Feld ---------- */
 function field(){const f=n=>2*Math.atan(n*S.px/2000/S.fl)/D;return[f(S.nx),f(S.ny)]}
-/* Ganzes Feld inkl. Mosaik in Bogenminuten, lange Seite zuerst */
-function total(){const f=(n,m)=>2*Math.atan(n*S.px/2000/S.fl*(1+(m-1)*(1-OL)))/D*60;return[f(S.nx,S.mc),f(S.ny,S.mr)].sort((a,b)=>b-a)}
-/* Sichtbarer Anteil der Objektgrösse (Durchmesser), knappere Richtung zählt */
-function cover(o){const t=total();return Math.min(1,t[0]/o[4],t[1]/o[5])}
-function fits(o,q){return cover(o)>=q-1e-9}
 function ppr(){return al.getSize()[0]/2/Math.tan(al.getFov()[0]*D/2)}
 const OL=.1;
 function rect(){const q=ppr()*S.px/1000/S.fl,w=S.nx*q,h=S.ny*q;return{pw:w,ph:h,w:w*(1+(S.mc-1)*(1-OL)),h:h*(1+(S.mr-1)*(1-OL))}}
@@ -259,8 +254,8 @@ function list(){const q=$('q').value.trim().toLowerCase();let a=CAT.filter(o=>q?
   const tot=a.length,flt=S.fh>0&&!q;if(flt)a=a.filter(o=>info(o).hrs>=S.fh-1e-6);const gr=(x,y)=>y[4]-x[4];a=[...a].sort({pop:(x,y)=>pop(y)-pop(x)||gr(x,y),tr:(x,y)=>info(x).tr-info(y).tr,hr:(x,y)=>info(y).hrs-info(x).hrs||info(y).max-info(x).max,gr}[S.so]);if(q)a.sort((x,y)=>rank(x,q)-rank(y,q));
   $('fhl').textContent=`Im Dunkeln über ${S.mi}°`;$('lh').textContent={pop:'Popularität ist eine Schätzung, keine Statistik.',tr:'Früheste Transitzeit der Nacht zuerst.',hr:'Dunkle Stunden über '+S.mi+'°, längste zuerst.',gr:'Grösste zuerst.'}[S.so]+(flt?` ${a.length} von ${tot} Objekten.`:'')+' Rechts: Transit und dunkle Zeit über '+S.mi+'°.';cand=a;
   const ex=q.length>1?dirFind(q):[];
-  $('ls').innerHTML=(a.map(o=>{const fit=fits(o,1);
-   return`<button class="it${o===cur?' on':''}" data-g="${o[0]}"><span>${o[1]||o[0]}<small>${o[1]?o[0]+' · ':''}${o[4]}${o[5]!=o[4]?'×'+o[5]:''}′${fit?'':', '+Math.floor(cover(o)*100)+' % im Feld'}</small></span>${mini(o)}<b><i>${clk(info(o).tr)}</i>${hm(info(o).hrs)}</b></button>`}).join('')||(flt?`<p class="hint">Kein Objekt erfüllt in dieser Nacht alle Filter. Filter lockern oder andere Nacht wählen.</p>`:'')||'<p class="hint">Nicht im Katalog. «Los» sucht den Namen oder die Koordinaten online.</p>')
+  $('ls').innerHTML=(a.map(o=>{
+   return`<button class="it${o===cur?' on':''}" data-g="${o[0]}"><span>${o[1]||o[0]}<small>${o[1]?o[0]+' · ':''}${o[4]}${o[5]!=o[4]?'×'+o[5]:''}′</small></span>${mini(o)}<b><i>${clk(info(o).tr)}</i>${hm(info(o).hrs)}</b></button>`}).join('')||(flt?`<p class="hint">Kein Objekt erfüllt in dieser Nacht alle Filter. Filter lockern oder andere Nacht wählen.</p>`:'')||'<p class="hint">Nicht im Katalog. «Los» sucht den Namen oder die Koordinaten online.</p>')
    .replace(/^<p[^]*$/,m=>ex.length?'':m)+(ex.length?'<p class="hint" style="margin-top:12px">Weitere Objekte (keine SNR-Liste)</p>'+ex.map(o=>`<button class="it" data-d="${o.n}"><span>${dName(o)}<small>${o.a?o.a+(o.b!=o.a?'×'+o.b:'')+'′':'Grösse unbekannt'}</small></span></button>`).join(''):'')}
 function ui(){for(const k in L){$('t_'+k).classList.toggle('on',!!S.l[k].on);$('o_'+k).value=S.l[k].op;if($('u_'+k))$('u_'+k).value=S.l[k].up;label(k)}
   $('fk').classList.toggle('on',!!S.k);$('fa').classList.toggle('on',!S.k);$('so').value=S.so;$('fh').value=S.fh;
@@ -324,7 +319,7 @@ try{if(libErr)throw libErr;await A.init;
  L.rgb.url=SRC.dss.url=await find('rgb');const base=A.HiPS(L.rgb.url||L.rgb.u[0],{name:'RGB',imgFormat:'jpeg'});
  al=A.aladin('#al',{projection:'TAN',cooFrame:'ICRS',fov:3,target:'94.25 22.57',survey:base,backgroundColor:'rgb(0,0,0)',lockNorthUp:true,showZoomControl:false,showLayersControl:false,showFullscreenControl:false,showFrame:false,showFov:false,showCooLocation:false,showProjectionControl:false,showStatusBar:false,showReticle:false,showSettingsControl:false,showSimbadPointerControl:false,log:false});
  for(const k of['ha','o3'])al.addColormap(k+'map',L[k].cm);
- window.__n={dirFind,dName,coo,rank,night,photo,fits,cover,total,info,sun,moon,moonAlt,altOf,setDay:d=>{day=d;reNight()},get N(){return N}};window.__t={al,S,L,CAT,field,rect,sample,pick};
+ window.__n={dirFind,dName,coo,rank,night,photo,info,sun,moon,moonAlt,altOf,setDay:d=>{day=d;reNight()},get N(){return N}};window.__t={al,S,L,CAT,field,rect,sample,pick};
  let key='',rlT=0;(function loop(){const c=al.getRaDec(),z=al.getSize(),n=c+'|'+al.getFov()+'|'+z;if(n!=key){key=n;draw();if(S.sm){clearTimeout(rlT);rlT=setTimeout(relayer,400)}}requestAnimationFrame(loop)})();
  if(S.free)free(...S.free);else pick(CAT.find(o=>o[0]==S.id)||CAT.find(o=>o[0]==DEF.id),true);
  if(L.rgb.url){L.rgb.h=base;await base.query.catch(()=>{});apply('rgb')}else err.rgb='RGB-Karte nicht erreichbar';status();
