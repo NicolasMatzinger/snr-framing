@@ -125,7 +125,9 @@ function sample(k){const d=L[k];if(!d.h)return null;const p=rect(),W=al.getSize(
 async function auto(reset){clearTimeout(autoT);const me=++autoN;if(reset&&ready)await Promise.all(['ha','o3'].filter(k=>err[k]).map(add));await relayer();if(me!=autoN)return;let n=0,last={};for(const k of['ha','o3'])if(reset)S.l[k].up=.5;
   const step=()=>{let ok=0;for(const k of['ha','o3']){if(!L[k].h){if(err[k])ok++;continue}const m=sample(k);if(m){const d=L[k];
       const same=last[k]&&Math.abs(last[k].sig-m.sig)<=.03*m.sig&&Math.abs(last[k].bg-m.bg)<=.03*m.sig;last[k]=m;d.bg=m.bg;d.sig=m.sig;apply(k);if(same)ok++}}
-    if(ok<2&&++n<14){status('Karten laden …');autoT=setTimeout(step,900)}
+    /* Fehlt noch eine Messung, lädt die Karte meist noch: länger warten (ca. 80 s), erst dann «keine Daten» */
+    const wait=['ha','o3'].filter(k=>!err[k]&&!last[k]);
+    if(ok<2&&++n<(wait.length?90:14)){status(n<14||!wait.length?'Karten laden …':'Lädt noch: '+wait.map(k=>L[k].n).join(', '));autoT=setTimeout(step,900)}
     else{const miss=['ha','o3'].filter(k=>L[k].h&&!last[k]).map(k=>L[k].n);status(miss.length?'Hier keine Daten: '+miss.join(', '):'')}
     ui()};autoT=setTimeout(step,500)}
 
