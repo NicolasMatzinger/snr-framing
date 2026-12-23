@@ -23,6 +23,8 @@ button.on{border-color:var(--fr);color:var(--fr)}button:focus-visible,input:focu
 #bc{flex:1;min-height:0;position:relative;touch-action:none}#bs{position:absolute;inset:0;width:100%;height:100%}#gr,.it svg{cursor:pointer}#tb{display:flex}#tb button{flex:1;border:0;border-radius:0;background:none;color:var(--mu);border-top:2px solid transparent}
 #tb button.on{color:var(--tx);border-top-color:var(--fr)}
 .pg{display:none;height:min(40dvh,330px);overflow-y:auto;padding:10px 12px;overscroll-behavior:contain}.pg.on{display:block}
+/* Höhengrafik ganz sichtbar lassen, auch auf breiten Bildschirmen */
+#gr{display:block;height:auto;max-height:calc(min(40dvh,330px) - 84px)}
 .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}.row>*{min-width:0}
 .gr{flex:1}label{color:var(--mu);font-size:13px}
 input[type=text],input[type=number],select{font:inherit;font-size:16px;width:100%;min-height:44px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:0 10px}
@@ -32,7 +34,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 .ly{border-bottom:1px solid var(--ln);padding:6px 0 8px;margin-bottom:6px}.ly .row{margin:0}.ly .tg{min-width:76px;border-color:var(--ln);color:var(--mu)}
 .ly .tg.on{border-color:var(--c);color:var(--c)}.sl{display:grid;grid-template-columns:82px 1fr;align-items:center}
 .hint{color:var(--mu);font-size:13px;margin:4px 0 10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-@media(orientation:landscape) and (max-height:560px){body{flex-direction:row}#pn{width:330px;border-top:0;border-left:1px solid var(--ln)}.pg{height:auto;flex:1}}
+@media(orientation:landscape) and (max-height:560px){body{flex-direction:row}#pn{width:330px;border-top:0;border-left:1px solid var(--ln)}.pg{height:auto;flex:1}#gr{max-height:none}}
 </style></head><body>
 <div id="sky"><div id="al"></div><svg id="ov" aria-hidden="true"></svg>
 <div id="zm"><button id="zo" aria-label="Weiter weg">−</button><button id="zi" aria-label="Näher ran">+</button></div>
