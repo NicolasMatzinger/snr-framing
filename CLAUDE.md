@@ -19,7 +19,7 @@ Auf einem Rechner mit Internet zusätzlich gegen die echten Karten prüfen. Neue
 
 ## Datenquellen
 - Ha/OIII: NSNS DR0.2 (S. Ziegenbalg), HiPS als FITS, in Rayleigh, ca. 10″, nur nördlich von −16°. Mehrere Server in `L.*.u`, der erste erreichbare gewinnt. Lizenz CC BY-NC-SA 4.0
-- RGB: DSS2 (CDS). Fotoansicht: NSNS-Falschfarbenbild `hbr8`, vor allem nützlich für Dunkelwolken
+- RGB: DSS2 (CDS). Staubansicht: NSNS-Falschfarbenbild `hbr8`, vor allem nützlich für Dunkelwolken
 - SNR: D. A. Green, Version Oktober 2024, 101 Objekte (südlich nur Auswahl ab 20′ und nördlich −20°). Weitere Objekte: OpenNGC (CC BY-SA 4.0)
 - Aladin Lite (LGPL 3): Logo unten rechts muss sichtbar bleiben
 
@@ -41,5 +41,4 @@ Zeiten und Höhen gegen Astropy, Dämmerung gegen Telescopius (±1 min). Auf dem
 
 ## Offene Ideen
 - «Ha scharf»: IPHAS DR2, `https://alasky.cds.unistra.fr/IPHAS/DR2/halpha`, ca. 1″, nur |b| < 5° (71 der 101 Objekte), Sterne enthalten, nur für helle Strukturen beim Hineinzoomen
-- «Fotoansicht» in «Staubansicht» umbenennen
 - Popularität ist eine Schätzung (`POP`), keine Statistik

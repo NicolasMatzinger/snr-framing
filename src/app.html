@@ -52,7 +52,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 <div class="g2"><label>Standort<select id="si"><option value="gal">Galicien (Trevinca)</option><option value="lp">La Palma</option><option value="own">Eigener</option></select></label><label>Höhenlimite (°)<input type="number" inputmode="numeric" id="mi"></label>
 <label>Breite (°, Nord +)<input type="text" inputmode="decimal" id="la"></label><label>Länge (°, Ost +)<input type="text" inputmode="decimal" id="lo"></label></div></div>
 <div class="pg" id="ly"><div class="row"><button id="au" class="gr">Automatisch aufhellen</button><button id="sm">Glätten: aus</button></div>
-<div class="row"><button id="fo" class="gr">Fotoansicht</button><button id="we" class="gr">Fotos im Web ↗</button></div><div id="ll"></div><p class="hint">Automatisch misst Hintergrund und Signal im gelben Rahmen. Bei sehr schwachen Objekten danach «Aufhellen» weiter nach rechts und «Glätten» einschalten.</p>
+<div class="row"><button id="fo" class="gr">Staubansicht</button><button id="we" class="gr">Fotos im Web ↗</button></div><p class="hint">Staubansicht: für Dunkelnebel (Falschfarben).</p><div id="ll"></div><p class="hint">Automatisch misst Hintergrund und Signal im gelben Rahmen. Bei sehr schwachen Objekten danach «Aufhellen» weiter nach rechts und «Glätten» einschalten.</p>
 <button id="ci">Katalogkreise</button></div>
 <div class="pg" id="fd"><div class="row"><label class="gr">Rotation <span id="rv"></span><input type="range" id="ro" min="0" max="179" step="1"></label><button id="cn">Zentrieren</button></div>
 <div class="row" id="rb"><button data-r="-10">−10°</button><button data-r="-1">−1°</button><button data-r="1">+1°</button><button data-r="10">+10°</button><button data-r="90">90°</button></div>
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 <label>Pixel horizontal<input type="number" inputmode="numeric" id="nx_"></label><label>Pixel vertikal<input type="number" inputmode="numeric" id="ny_"></label>
 <label>Mosaik Spalten<input type="number" inputmode="numeric" id="mc" min="1" max="6"></label><label>Mosaik Zeilen<input type="number" inputmode="numeric" id="mr" min="1" max="6"></label></div>
 <p class="hint" id="fi"></p><button id="cp">Koordinaten kopieren</button>
-<p class="hint">Ha und OIII: Northern Sky Narrowband Survey DR0.2, S. Ziegenbalg (CC BY-NC-SA 4.0). RGB: DSS2 via CDS. Fotoansicht: NSNS-Farbkomposit, gleiche Lizenz. Katalog: D. A. Green, Version Oktober 2024 (südlich nur Auswahl ab 20′). Weitere Objekte: OpenNGC (CC BY-SA 4.0). Karte: Aladin Lite (LGPL), CDS Strassburg.</p></div></div>
+<p class="hint">Ha und OIII: Northern Sky Narrowband Survey DR0.2, S. Ziegenbalg (CC BY-NC-SA 4.0). RGB: DSS2 via CDS. Staubansicht: NSNS-Farbkomposit, gleiche Lizenz. Katalog: D. A. Green, Version Oktober 2024 (südlich nur Auswahl ab 20′). Weitere Objekte: OpenNGC (CC BY-SA 4.0). Karte: Aladin Lite (LGPL), CDS Strassburg.</p></div></div>
 <div id="bg" role="dialog" aria-modal="true" aria-label="Höhenverlauf gross" hidden><div class="row" style="margin:0"><div class="gr"><div id="bn"></div><div id="bd"></div></div><button id="bm" aria-label="Vorherige Nacht">‹</button><button id="bp" aria-label="Nächste Nacht">›</button><button id="bx" aria-label="Schliessen">✕</button></div>
 <div id="br" aria-live="polite"></div><div id="bc"><svg id="bs"></svg></div><p class="hint" id="bh" style="margin:0"></p></div>
 <script type="module">
@@ -83,13 +83,13 @@ const C='https://alasky.cds.unistra.fr/',C2='https://alaskybis.cds.unistra.fr/',
 const L={rgb:{n:'RGB',c:'#d8dde3',f:'jpeg',u:[C+'DSS/DSSColor',C2+'DSS/DSSColor']},
  ha:{n:'Ha',c:'#ff5a4a',f:'fits',cm:['#000000','#ff2414'],u:[C+'simg.de/simg.de_P_NSNS_DR0_2_halpha',C2+'simg.de/simg.de_P_NSNS_DR0_2_halpha',G+'halpha/hips',Z+'halpha']},
  o3:{n:'OIII',c:'#4c9bff',f:'fits',cm:['#000000','#1a78ff'],u:[C+'simg.de/simg.de_P_NSNS_DR0_2_oiii',C2+'simg.de/simg.de_P_NSNS_DR0_2_oiii',G+'oiii/hips',Z+'oiii']}};
-/* Fotoansicht: Farbkomposit des NSNS (Ha + Kontinuum), massstabsgetreu für den ganzen Nordhimmel */
+/* Staubansicht: Farbkomposit des NSNS (Ha + Kontinuum), massstabsgetreu für den ganzen Nordhimmel */
 const SRC={dss:{f:'jpeg',u:L.rgb.u},nsns:{f:'png',u:[G+'hbr8/hips',C+'simg.de/simg.de_P_NSNS_DR0_2_hbr8',C2+'simg.de/simg.de_P_NSNS_DR0_2_hbr8',Z+'hbr8']}};
 function src(k){Object.assign(L.rgb,{f:SRC[k].f,u:SRC[k].u,url:SRC[k].url||null,full:null})}
 let ready=0,busy=0;
 async function photo(on){if(!ready||busy)return;busy=1;try{await photo_(on)}finally{busy=0}}
-async function photo_(on){const k=on?'nsns':'dss';status(on?'Fotoansicht lädt …':'');
-  if(on&&!SRC.nsns.url){L.rgb.u=SRC.nsns.u;SRC.nsns.url=await find('rgb');L.rgb.u=SRC.dss.u;if(!SRC.nsns.url){status('Fotoansicht nicht erreichbar');return}}
+async function photo_(on){const k=on?'nsns':'dss';status(on?'Staubansicht lädt …':'');
+  if(on&&!SRC.nsns.url){L.rgb.u=SRC.nsns.u;SRC.nsns.url=await find('rgb');L.rgb.u=SRC.dss.u;if(!SRC.nsns.url){status('Staubansicht nicht erreichbar');return}}
   if(on){S.pv=JSON.parse(JSON.stringify(S.l));S.l.rgb={on:1,op:1};S.l.ha.on=0;S.l.o3.on=0}else if(S.pv){S.l=S.pv;S.pv=null}
   S.ph=on?1:0;src(k);await add('rgb');for(const x of['ha','o3'])apply(x);ui();save();status('')}
 let al,cur=null,cand=[],autoT=0,autoN=0;
