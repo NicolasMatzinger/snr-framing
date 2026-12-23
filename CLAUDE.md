@@ -1,4 +1,4 @@
-# SNR Framing – Übergabe
+# DSO Framing – Übergabe
 
 Web-App (eine HTML-Datei) zum Framen von Supernova-Überresten (SNR) am Android-Handy, nur für den Eigentümer. Sprache der Oberfläche und der Antworten: Deutsch, Schweizer Schreibweise (ss statt ß).
 
