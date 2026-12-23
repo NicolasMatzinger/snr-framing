@@ -69,7 +69,7 @@ const CAT=/*CAT*/;
 const ONGC=/*ONGC*/;
 const $=i=>document.getElementById(i),D=Math.PI/180;
 const DEF={fl:647,px:3.76,nx:6252,ny:4176,ro:0,mc:1,mr:1,k:1,so:'pop',site:'gal',la:42.22,lo:-7.01,mi:25,fh:0,ci:1,sm:0,id:'G189.1+3.0',
- l:{rgb:{on:1,op:.35},ha:{on:1,op:1,up:.5},o3:{on:1,op:1,up:.5}}},LIM={fl:[20,20000],px:[.5,50],nx:[100,30000],ny:[100,30000],ro:[0,179],mc:[1,6],mr:[1,6],k:[0,1],la:[-89,89],lo:[-180,180],mi:[0,80],fh:[0,10],ci:[0,1],sm:[0,3]};
+ l:{rgb:{on:1,op:.35,up:0},ha:{on:1,op:1,up:.5},o3:{on:1,op:1,up:.5}}},LIM={fl:[20,20000],px:[.5,50],nx:[100,30000],ny:[100,30000],ro:[0,179],mc:[1,6],mr:[1,6],k:[0,1],la:[-89,89],lo:[-180,180],mi:[0,80],fh:[0,10],ci:[0,1],sm:[0,3]};
 const S=clean(load());
 function load(){try{const v=JSON.parse(localStorage.getItem('snrf')||'{}');return v&&typeof v=='object'?v:{}}catch(e){return{}}}
 /* Gespeicherte Werte prüfen, Fehlendes oder Ungültiges durch Vorgaben ersetzen */
@@ -116,6 +116,7 @@ let bl='';function soft(){const c=document.querySelector('#al .aladin-imageCanva
   if(v!=bl){bl=v;c.style.filter=v}}
 async function relayer(){await Promise.all((S.ph?['ha','o3','rgb']:['ha','o3']).map(k=>L[k].h&&L[k].h.maxOrder!=maxO(L[k].full)?add(k):0))}
 function apply(k){const d=L[k],s=S.l[k];if(!d.h)return;d.h.setOpacity(s.on?s.op:0);soft();
+  if(k=='rgb')d.h.setGamma(1-.75*(S.ph?0:s.up||0));
   if(d.cm&&d.bg!=null){const span=d.sig*Math.pow(10,1.2-2.4*s.up);d.lo=d.bg-span*.03;d.hi=d.bg+span;d.h.setCuts(d.lo,d.hi)}label(k)}
 function label(k){const e=$('i_'+k),d=L[k];if(e&&d.cm)e.textContent=d.bg==null?'':'Weisspunkt '+(d.hi-d.bg).toPrecision(2)+' R über Hintergrund'}
 /* Messung im Rahmen: Hintergrund = 35. Perzentil, Signal = 98. Perzentil darüber */
@@ -254,16 +255,16 @@ function list(){const q=$('q').value.trim().toLowerCase();let a=CAT.filter(o=>q?
   $('ls').innerHTML=(a.map(o=>{
    return`<button class="it${o===cur?' on':''}" data-g="${o[0]}"><span>${o[1]||o[0]}<small>${o[1]?o[0]+' · ':''}${o[4]}${o[5]!=o[4]?'×'+o[5]:''}′</small></span>${mini(o)}<b><i>${clk(info(o).tr)}</i>${hm(info(o).hrs)}</b></button>`}).join('')||(flt?`<p class="hint">Kein Objekt erfüllt in dieser Nacht alle Filter. Filter lockern oder andere Nacht wählen.</p>`:'')||'<p class="hint">Nicht im Katalog. «Los» sucht den Namen oder die Koordinaten online.</p>')
    .replace(/^<p[^]*$/,m=>ex.length?'':m)+(ex.length?'<p class="hint" style="margin-top:12px">Weitere Objekte (keine SNR-Liste)</p>'+ex.map(o=>`<button class="it" data-d="${o.n}"><span>${dName(o)}<small>${o.a?o.a+(o.b!=o.a?'×'+o.b:'')+'′':'Grösse unbekannt'}</small></span></button>`).join(''):'')}
-function ui(){for(const k in L){$('t_'+k).classList.toggle('on',!!S.l[k].on);$('o_'+k).value=S.l[k].op;if($('u_'+k))$('u_'+k).value=S.l[k].up;label(k)}
+function ui(){for(const k in L){$('t_'+k).classList.toggle('on',!!S.l[k].on);$('o_'+k).value=S.l[k].op;$('u_'+k).value=S.l[k].up||0;$('u_'+k).disabled=k=='rgb'&&!!S.ph;label(k)}
   $('fk').classList.toggle('on',!!S.k);$('fa').classList.toggle('on',!S.k);$('so').value=S.so;$('fh').value=S.fh;
   $('sm').textContent='Glätten: '+['aus','leicht','mittel','stark'][S.sm];$('sm').classList.toggle('on',S.sm>0);$('ci').classList.toggle('on',!!S.ci);$('fo').classList.toggle('on',!!S.ph);
   $('rv').textContent=S.ro+'°';$('ro').value=S.ro;const f=field();
   $('fi').textContent=`Feld ${f[0].toFixed(2)}° × ${f[1].toFixed(2)}°, ${(206.265*S.px/S.fl).toFixed(2)}″ pro Pixel. Mosaik mit 10 % Überlappung.`}
 $('ll').innerHTML=Object.keys(L).map(k=>`<div class="ly" style="--c:${L[k].c}"><div class="row"><button class="tg" id="t_${k}">${L[k].n}</button><div class="gr">
- ${L[k].cm?`<div class="sl"><label for="u_${k}">Aufhellen</label><input type="range" id="u_${k}" min="0" max="1" step=".01"></div>`:''}
+ <div class="sl"><label for="u_${k}">Aufhellen</label><input type="range" id="u_${k}" min="0" max="1" step=".01"></div>
  <div class="sl"><label for="o_${k}">Deckkraft</label><input type="range" id="o_${k}" min="0" max="1" step=".01"></div></div></div><label id="i_${k}"></label></div>`).join('');
 for(const k in L){$('t_'+k).onclick=()=>{S.l[k].on=S.l[k].on?0:1;apply(k);ui();save();if(S.l[k].on&&err[k]&&ready)add(k).then(()=>k!='rgb'&&auto(false))};
- $('o_'+k).oninput=e=>{S.l[k].op=+e.target.value;apply(k);save()};if($('u_'+k))$('u_'+k).oninput=e=>{S.l[k].up=+e.target.value;apply(k);save()}}
+ $('o_'+k).oninput=e=>{S.l[k].op=+e.target.value;apply(k);save()};$('u_'+k).oninput=e=>{S.l[k].up=+e.target.value;apply(k);save()}}
 document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');
  document.querySelectorAll('#tb button,.pg').forEach(x=>x.classList.remove('on'));if(!was){b.classList.add('on');$(b.dataset.p).classList.add('on')}});
 $('ls').onclick=e=>{const b=e.target.closest('.it');if(b&&b.dataset.d){goDir(dir().find(o=>o.n==b.dataset.d));return}if(b){const o=CAT.find(o=>o[0]==b.dataset.g);const m=e.target.closest('svg');if(o!==cur)pick(o);if(m)show()}};
