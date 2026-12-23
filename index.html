@@ -302,7 +302,7 @@ $('q').onkeydown=e=>{if(e.key=='Enter'){$('go').click();e.target.blur()}};
 const nav=d=>{if(!cand.length)return;const i=cand.indexOf(cur);pick(cand[i<0?0:(i+d+cand.length)%cand.length])};$('pv').onclick=()=>nav(-1);$('nx').onclick=()=>nav(1);
 $('fo').onclick=()=>photo(!S.ph);
 /* «supernova remnant» nur bei Katalogobjekten anhängen, sonst kommen falsche Bilder (z. B. bei Dunkelwolken) */
-$('we').onclick=()=>{if(!cur)return;const n=(cur[1]||'SNR '+cur[0]).replace(/[()]/g,'').replace('Schleiernebel','Veil Nebula').replace('Cygnusbogen','').replace('Quallennebel','Jellyfish Nebula').replace('Krebsnebel','Crab Nebula').replace('Monoceros-Schleife','Monoceros Loop').trim();
+$('we').onclick=()=>{if(!cur)return;const n=(cur[1]||(CAT.includes(cur)?'SNR ':'')+cur[0]).replace(/[()]/g,'').replace('Schleiernebel','Veil Nebula').replace('Cygnusbogen','').replace('Quallennebel','Jellyfish Nebula').replace('Krebsnebel','Crab Nebula').replace('Monoceros-Schleife','Monoceros Loop').trim();
  window.open('https://www.google.com/search?udm=2&q='+encodeURIComponent(n+(CAT.includes(cur)?' supernova remnant':/^(ldn|lbn|barnard|b)\s*\d+$/i.test(n)?' dark nebula':'')+' astrophotography'),'_blank','noopener')};
 $('au').onclick=()=>auto(true);$('ci').onclick=()=>{S.ci=S.ci?0:1;draw();ui();save()};
 $('sm').onclick=async()=>{S.sm=(S.sm+1)%4;ui();save();auto(false)};
