@@ -327,7 +327,7 @@ try{if(libErr)throw libErr;await A.init;
  window.__n={dirFind,dName,coo,rank,night,photo,info,sun,moon,moonAlt,altOf,setDay:d=>{day=d;reNight()},get N(){return N}};window.__t={al,S,L,CAT,field,rect,sample,pick};
  let key='',rlT=0;(function loop(){const c=al.getRaDec(),z=al.getSize(),n=c+'|'+al.getFov()+'|'+z;if(n!=key){key=n;draw();if(S.sm){clearTimeout(rlT);rlT=setTimeout(relayer,400)}}requestAnimationFrame(loop)})();
  if(S.free)free(...S.free);else pick(CAT.find(o=>o[0]==S.id)||CAT.find(o=>o[0]==DEF.id),true);
- if(L.rgb.url){L.rgb.h=base;await base.query.catch(()=>{});apply('rgb')}else err.rgb='RGB-Karte nicht erreichbar';status();
+ if(L.rgb.url){L.rgb.h=base;await base.query.catch(()=>{});apply('rgb');setTimeout(zoomFit,400) /* Aladin verstellt den Zoom beim Laden der Grundkarte */}else err.rgb='RGB-Karte nicht erreichbar';status();
  ready=1;await Promise.all([add('ha'),add('o3')]);
  if(err.rgb&&err.ha&&err.o3)status('Keine Kartenserver erreichbar. Falls das eine Vorschau ist: Datei herunterladen und in Chrome öffnen. Sonst Internet prüfen.');else auto(false);
 }catch(e){const m=String(e&&e.message||e);$('nm').textContent='Karte startet nicht';console.error(e);
