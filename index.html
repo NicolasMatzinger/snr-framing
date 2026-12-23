@@ -96,7 +96,8 @@ async function photo_(on){const k=on?'nsns':'dss';status(on?'Staubansicht lädt 
   if(on){S.pv=JSON.parse(JSON.stringify(S.l));S.l.rgb={on:1,op:1};S.l.ha.on=0;S.l.o3.on=0}else if(S.pv){S.l=S.pv;S.pv=null}
   S.ph=on?1:0;src(k);await add('rgb');for(const x of['ha','o3'])apply(x);ui();save();status('')}
 let al,cur=null,cand=[],autoT=0,autoN=0;
-const err={};function status(t){if(!t&&err.rgb&&err.ha&&err.o3)t='Keine Kartenserver erreichbar. Falls das eine Vorschau ist: Datei herunterladen und in Chrome öffnen. Sonst Internet prüfen.';const e=Object.values(err).join(' · ');$('st').textContent=t||e}
+const err={};let note=''; /* Suchmeldung, hat Vorrang und bleibt bis zur nächsten Wahl */
+function status(t){if(!t&&err.rgb&&err.ha&&err.o3)t='Keine Kartenserver erreichbar. Falls das eine Vorschau ist: Datei herunterladen und in Chrome öffnen. Sonst Internet prüfen.';const e=Object.values(err).join(' · ');$('st').textContent=note||t||e}
 
 /* ---------- Ebenen ---------- */
 async function find(k){for(const u of L[k].u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
@@ -156,7 +157,7 @@ function zoomFit(){const[W,H]=al.getSize(),f=field(),q=.001*S.px/S.fl,w=S.nx*q*(
   const bw=Math.abs(w*Math.cos(a))+Math.abs(h*Math.sin(a)),bh=Math.abs(w*Math.sin(a))+Math.abs(h*Math.cos(a)),o=cur?2*Math.tan(cur[4]/120*D):0;
   const k=Math.min(W/(Math.max(bw,o)*1.12),(H-70)/(Math.max(bh,o)*1.12));
   const want=2*Math.atan(W/2/k)/D;al.setFoV(want);const got=al.getFov()[0];if(Math.abs(got-want)>.01*want)al.setFoV(want*want/got)}
-function pick(o,keep){seek++;cur=o;S.id=o[0];S.free=null;$('nm').textContent=o[1]||o[0];al.gotoRaDec(o[2],o[3]);zoomFit();for(const k of['ha','o3'])L[k].bg=null;
+function pick(o,keep){seek++;note='';cur=o;S.id=o[0];S.free=null;$('nm').textContent=o[1]||o[0];al.gotoRaDec(o[2],o[3]);zoomFit();for(const k of['ha','o3'])L[k].bg=null;
   save();draw();list();nightUI();auto(!keep)}
 
 /* ---------- Nacht: Höhenverlauf ---------- */
@@ -281,22 +282,28 @@ function coo(q){let t=q.split('(')[0].replace(/[−–]/g,'-').replace(/(\d),(\d
   const n=v.length;let ra,de;if(n==2)[ra,de]=v;else if(n==4||n==6){const h=n/2,g=a=>Math.abs(a[0])+(a[1]||0)/60+(a[2]||0)/3600;ra=15*g(v.slice(0,h));de=g(v.slice(h))*(p[h][0]=='-'?-1:1)}else return null;
   return ra>=0&&ra<=360&&Math.abs(de)<=90?[ra%360,de]:null}
 function goDir(o){free(dName(o),o.ra,o.de,o.a,o.b)}
-function free(n,ra,de,a=0,b=a){seek++;a=+a||0;b=+b||a;cur=[n,'',ra,de,a,b,0];S.free=[n,ra,de,a,b];$('nm').textContent=n;al.gotoRaDec(ra,de);zoomFit();for(const k of['ha','o3'])L[k].bg=null;save();draw();list();nightUI();auto(true)}
-$('go').onclick=()=>{const q=$('q').value.trim();if(!q||!al)return;const b=cand[0],k=b?Math.min(rank(b,q),rank(b,'g'+q)):9;
+function free(n,ra,de,a=0,b=a){seek++;note='';a=+a||0;b=+b||a;cur=[n,'',ra,de,a,b,0];S.free=[n,ra,de,a,b];$('nm').textContent=n;al.gotoRaDec(ra,de);zoomFit();for(const k of['ha','o3'])L[k].bg=null;save();draw();list();nightUI();auto(true)}
+$('go').onclick=()=>{const q=$('q').value.trim();if(!q||!al)return;note='';status('');const b=cand[0],k=b?Math.min(rank(b,q),rank(b,'g'+q)):9;
  if(k==0||(k==1&&!coo(q))){pick(b);return}const c=coo(q);if(c){free(q,c[0],c[1]);return}
  if(/^[\d+\-., :]+$/.test(q)){status('Bitte Rektaszension und Deklination eingeben, z. B. 94.25 22.57');return}
  const x=dirFind(q)[0];if(x){goDir(x);return}online(q)};
-/* Namensdienst des CDS mit Ausweichservern. Unterscheidet «unbekannt» von «nicht erreichbar» */
-async function online(q){const me=++seek;let ok=0;status('Suche online …');
- for(const u of['https://cds.unistra.fr/cgi-bin/nph-sesame/-o/SVNI?','https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-o/SVNI?','https://vizier.idia.ac.za/viz-bin/nph-sesame/-o/SVNI?']){
-  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000),z=await fetch(u+encodeURIComponent(q),{signal:c.signal}),y=await z.text();clearTimeout(t);if(me!=seek)return;
-   if(z.ok){ok=1;const m=y.match(/%J\s+([\d.+-]+)\s+([\d.+-]+)/);if(m){free(q,+m[1],+m[2]);return}}}catch(e){if(me!=seek)return}}
- status(ok?'Unbekannter Name: '+q:'Namensdienst nicht erreichbar. Koordinaten gehen immer, z. B. 94.25 22.57')}
+/* Namensdienst des CDS: alle Server gleichzeitig fragen, die erste Antwort mit Position gewinnt. Unterscheidet «unbekannt» von «nicht erreichbar» */
+const SES=['https://cds.unistra.fr/cgi-bin/nph-sesame/-o/SVNI?','https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-o/SVNI?','https://vizier.idia.ac.za/viz-bin/nph-sesame/-o/SVNI?'];
+async function online(q){const me=++seek;let ok=0,why='';note='Suche online …';status();
+  const ask=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+    try{const z=await fetch(u+encodeURIComponent(q),{signal:c.signal}),y=await z.text();if(!z.ok){why='Fehler '+z.status;throw 0}ok=1;
+      const m=y.match(/%J\s+([\d.+-]+)\s+([\d.+-]+)/);if(!m)throw 0;return m}
+    catch(e){if(e&&e.name)why=e.name=='AbortError'?'keine Antwort in 30 s':'Verbindung blockiert oder unterbrochen';throw e}finally{clearTimeout(t)}};
+  let m=null;try{m=await Promise.any(SES.map(ask))}catch(e){}
+  if(me!=seek)return;
+  if(m){free(q,+m[1],+m[2]);return}
+  note=ok?'Unbekannter Name: '+q:`Namensdienst nicht erreichbar (${why}). Koordinaten gehen immer, z. B. 94.25 22.57`;status()}
 $('q').onkeydown=e=>{if(e.key=='Enter'){$('go').click();e.target.blur()}};
 const nav=d=>{if(!cand.length)return;const i=cand.indexOf(cur);pick(cand[i<0?0:(i+d+cand.length)%cand.length])};$('pv').onclick=()=>nav(-1);$('nx').onclick=()=>nav(1);
 $('fo').onclick=()=>photo(!S.ph);
+/* «supernova remnant» nur bei Katalogobjekten anhängen, sonst kommen falsche Bilder (z. B. bei Dunkelwolken) */
 $('we').onclick=()=>{if(!cur)return;const n=(cur[1]||'SNR '+cur[0]).replace(/[()]/g,'').replace('Schleiernebel','Veil Nebula').replace('Cygnusbogen','').replace('Quallennebel','Jellyfish Nebula').replace('Krebsnebel','Crab Nebula').replace('Monoceros-Schleife','Monoceros Loop').trim();
- window.open('https://www.google.com/search?udm=2&q='+encodeURIComponent(n+' supernova remnant astrophotography'),'_blank','noopener')};
+ window.open('https://www.google.com/search?udm=2&q='+encodeURIComponent(n+(CAT.includes(cur)?' supernova remnant':/^(ldn|lbn|barnard|b)\s*\d+$/i.test(n)?' dark nebula':'')+' astrophotography'),'_blank','noopener')};
 $('au').onclick=()=>auto(true);$('ci').onclick=()=>{S.ci=S.ci?0:1;draw();ui();save()};
 $('sm').onclick=async()=>{S.sm=(S.sm+1)%4;ui();save();auto(false)};
 $('ro').oninput=e=>{S.ro=+e.target.value;ui();draw();save()};/* Zoomen: zwei Finger oder Tasten, Rahmenmitte bleibt fest. (lockNorthUp schaltet das Zoomen der Bibliothek ab) */
