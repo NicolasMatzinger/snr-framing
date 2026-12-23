@@ -59,7 +59,7 @@ input[type=range]{width:100%;height:32px;accent-color:var(--c,var(--fr));margin:
 <label>Pixel horizontal<input type="number" inputmode="numeric" id="nx_"></label><label>Pixel vertikal<input type="number" inputmode="numeric" id="ny_"></label>
 <label>Mosaik Spalten<input type="number" inputmode="numeric" id="mc" min="1" max="6"></label><label>Mosaik Zeilen<input type="number" inputmode="numeric" id="mr" min="1" max="6"></label></div>
 <p class="hint" id="fi"></p><button id="cp">Koordinaten kopieren</button>
-<p class="hint">Ha und OIII: Northern Sky Narrowband Survey DR0.2, S. Ziegenbalg (CC BY-NC-SA 4.0). RGB: DSS2 via CDS. Staubansicht: NSNS-Farbkomposit, gleiche Lizenz. Katalog: D. A. Green, Version Oktober 2024 (südlich nur Auswahl ab 20′). Weitere Objekte: OpenNGC (CC BY-SA 4.0). Karte: Aladin Lite (LGPL), CDS Strassburg.</p></div></div>
+<p class="hint">Ha und OIII: Northern Sky Narrowband Survey DR0.2, S. Ziegenbalg (CC BY-NC-SA 4.0). RGB: DSS2 via CDS. Staubansicht: NSNS-Farbkomposit, gleiche Lizenz. Katalog: D. A. Green, Version Oktober 2024 (südlich nur Auswahl ab 20′). Sh2: Sharpless 1959 (VizieR VII/20). Weitere Objekte: OpenNGC (CC BY-SA 4.0). Karte: Aladin Lite (LGPL), CDS Strassburg.</p></div></div>
 <div id="bg" role="dialog" aria-modal="true" aria-label="Höhenverlauf gross" hidden><div class="row" style="margin:0"><div class="gr"><div id="bn"></div><div id="bd"></div></div><button id="bm" aria-label="Vorherige Nacht">‹</button><button id="bp" aria-label="Nächste Nacht">›</button><button id="bx" aria-label="Schliessen">✕</button></div>
 <div id="br" aria-live="polite"></div><div id="bc"><svg id="bs"></svg></div><p class="hint" id="bh" style="margin:0"></p></div>
 <script type="module">
@@ -245,7 +245,9 @@ let seek=0,DIR=null;
 const ALIAS={rosettennebel:'NGC2238',herznebel:'IC1805',heartnebula:'IC1805',w4:'IC1805',seelennebel:'IC1848',soulnebula:'IC1848',w5:'IC1848',nordamerikanebel:'NGC7000',pelikannebel:'IC5070',pferdekopfnebel:'B33',flammennebel:'NGC2024',flamenebula:'NGC2024',orionnebel:'NGC1976',plejaden:'Mel22',kaliforniennebel:'NGC1499',elefantenrüssel:'IC1396',elefantenrüsselnebel:'IC1396',elephantstrunk:'IC1396',elephantstrunknebula:'IC1396',pacman:'NGC281',pacmannebel:'NGC281',pacmannebula:'NGC281',blasennebel:'NGC7635',zauberernebel:'NGC7380',wizardnebula:'NGC7380',irisnebel:'NGC7023',sichelnebel:'NGC6888',adlernebel:'NGC6611',lagunennebel:'NGC6523',trifidnebel:'NGC6514',hantelnebel:'NGC6853',ringnebel:'NGC6720',kokonnebel:'IC5146',konusnebel:'NGC2264',conenebula:'NGC2264',helixnebel:'NGC7293',eulennebel:'NGC3587',omeganebel:'NGC6618',andromeda:'NGC224',andromedagalaxie:'NGC224',qualle:'IC443'};
 function dir(){if(!DIR)DIR=ONGC.split('\n').map(l=>{const p=l.split('|'),n=p[0].replace(/^([A-Za-z]+)0+(?=\d)/,'$1'),o={n,k:nrm(n),ra:+p[1],de:+p[2],a:+p[3]||0,b:+p[4]||+p[3]||0,m:p[5]?'m'+p[5]:'',c:(p[6]||'').split(',').filter(Boolean)};
    if(n=='IC434')o.c=[];if(n=='NGC2238'){o.ra=97.98;o.de=4.95}if(n=='IC1396'){o.a=170;o.b=140}if(n=='IC1848'){o.a=120;o.b=60}o.ck=o.c.map(nrm);return o});return DIR}
-function dirFind(q){const n=nrm(q).replace(/^messier/,'m').replace(/^([a-zäöü]+)0+(?=\d)/,'$1');if(n.length<2)return[];const al=ALIAS[n]&&nrm(ALIAS[n]);
+/* Sharpless: «Sh2-101», «sh2 101», «Sh 2-101», «sharpless 101» */
+const sh2=q=>{const m=q.trim().match(/^(?:sh\s*2|sharpless)(?:\s*-\s*|\s+)(\d{1,3})$/i);return m?'sh2-'+ +m[1]:null};
+function dirFind(q){const n=sh2(q)||nrm(q).replace(/^messier/,'m').replace(/^([a-zäöü]+)0+(?=\d)/,'$1');if(n.length<2)return[];const al=ALIAS[n]&&nrm(ALIAS[n]);
   const w=o=>al?(o.k==al?0:9):o.k==n||o.m==n||o.ck.includes(n)?0:n.length<4||/^(ngc|ic|m)\d/.test(n)?9:o.ck.some(x=>['nebula','nebel','galaxy','cluster'].some(e=>x==n+e))?1:o.ck.some(x=>x.startsWith(n))?2:o.ck.some(x=>x.includes(n))?3:9;
   return dir().map(o=>[w(o),o]).filter(x=>x[0]<9).sort((x,y)=>x[0]-y[0]||y[1].a-x[1].a).slice(0,6).map(x=>x[1])}
 const dName=o=>{const t=o.n.replace(/^([A-Za-z]+)(\d)/,'$1 $2');return(o.m?o.m.toUpperCase()+' ':'')+(o.c.length?(o.m?'':t+' ')+'('+o.c[0]+')':o.m?'('+t+')':t)};
@@ -255,7 +257,7 @@ function list(){const q=$('q').value.trim().toLowerCase();let a=CAT.filter(o=>q?
   const ex=q.length>1?dirFind(q):[];
   $('ls').innerHTML=(a.map(o=>{
    return`<button class="it${o===cur?' on':''}" data-g="${o[0]}"><span>${o[1]||o[0]}<small>${o[1]?o[0]+' · ':''}${o[4]}${o[5]!=o[4]?'×'+o[5]:''}′</small></span>${mini(o)}<b><i>${clk(info(o).tr)}</i>${hm(info(o).hrs)}</b></button>`}).join('')||(flt?`<p class="hint">Kein Objekt erfüllt in dieser Nacht alle Filter. Filter lockern oder andere Nacht wählen.</p>`:'')||'<p class="hint">Nicht im Katalog. «Los» sucht den Namen oder die Koordinaten online.</p>')
-   .replace(/^<p[^]*$/,m=>ex.length?'':m)+(ex.length?'<p class="hint" style="margin-top:12px">Weitere Objekte (keine SNR-Liste)</p>'+ex.map(o=>`<button class="it" data-d="${o.n}"><span>${dName(o)}<small>${o.a?o.a+(o.b!=o.a?'×'+o.b:'')+'′':'Grösse unbekannt'}</small></span></button>`).join(''):'')}
+   .replace(/^<p[^]*$/,m=>ex.length?'':m)+(ex.length?'<p class="hint" style="margin-top:12px">Weitere Objekte (NGC, IC, Messier, Sh2)</p>'+ex.map(o=>`<button class="it" data-d="${o.n}"><span>${dName(o)}<small>${o.a?o.a+(o.b!=o.a?'×'+o.b:'')+'′':'Grösse unbekannt'}</small></span></button>`).join(''):'')}
 function ui(){for(const k in L){$('t_'+k).classList.toggle('on',!!S.l[k].on);$('o_'+k).value=S.l[k].op;$('u_'+k).value=S.l[k].up||0;$('u_'+k).disabled=k=='rgb'&&!!S.ph;label(k)}
   $('fk').classList.toggle('on',!!S.k);$('fa').classList.toggle('on',!S.k);$('so').value=S.so;$('fh').value=S.fh;
   $('sm').textContent='Glätten: '+['aus','leicht','mittel','stark'][S.sm];$('sm').classList.toggle('on',S.sm>0);$('ci').classList.toggle('on',!!S.ci);$('fo').classList.toggle('on',!!S.ph);
@@ -281,7 +283,8 @@ function coo(q){let t=q.split('(')[0].replace(/[−–]/g,'-').replace(/(\d),(\d
 function goDir(o){free(dName(o),o.ra,o.de,o.a,o.b)}
 function free(n,ra,de,a=0,b=a){seek++;note='';a=+a||0;b=+b||a;cur=[n,'',ra,de,a,b,0];S.free=[n,ra,de,a,b];$('nm').textContent=n;al.gotoRaDec(ra,de);zoomFit();for(const k of['ha','o3'])L[k].bg=null;save();draw();list();nightUI();auto(true)}
 $('go').onclick=()=>{const q=$('q').value.trim();if(!q||!al)return;note='';status('');const b=cand[0],k=b?Math.min(rank(b,q),rank(b,'g'+q)):9;
- if(k==0||(k==1&&!coo(q))){pick(b);return}const c=coo(q);if(c){free(q,c[0],c[1]);return}
+ if(k==0||(k==1&&!coo(q))){pick(b);return}const s=sh2(q),c=s?null:coo(q); /* «sh2 45» sähe sonst wie Koordinaten aus */
+ if(c){free(q,c[0],c[1]);return}
  if(/^[\d+\-., :]+$/.test(q)){status('Bitte Rektaszension und Deklination eingeben, z. B. 94.25 22.57');return}
  const x=dirFind(q)[0];if(x){goDir(x);return}online(q)};
 /* Namensdienst des CDS: alle Server gleichzeitig fragen, die erste Antwort mit Position gewinnt. Unterscheidet «unbekannt» von «nicht erreichbar» */

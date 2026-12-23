@@ -21,6 +21,7 @@ Auf einem Rechner mit Internet zusätzlich gegen die echten Karten prüfen. Neue
 - Ha/OIII: NSNS DR0.2 (S. Ziegenbalg), HiPS als FITS, in Rayleigh, ca. 10″, nur nördlich von −16°. Mehrere Server in `L.*.u`, der erste erreichbare gewinnt. Lizenz CC BY-NC-SA 4.0
 - RGB: DSS2 (CDS). Staubansicht: NSNS-Falschfarbenbild `hbr8`, vor allem nützlich für Dunkelwolken
 - SNR: D. A. Green, Version Oktober 2024, 101 Objekte (südlich nur Auswahl ab 20′ und nördlich −20°). Weitere Objekte: OpenNGC (CC BY-SA 4.0)
+- Sh2: Sharpless 1959, VizieR VII/20: `data/sh2.tsv` → `make_sh2.py` → `data/sh2.txt`, wird in `build.py` an OpenNGC angehängt
 - Aladin Lite (LGPL 3): Logo unten rechts muss sichtbar bleiben
 
 ## Voreinstellungen
